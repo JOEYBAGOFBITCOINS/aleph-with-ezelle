@@ -45,7 +45,7 @@ body{min-height:100%;background:transparent;isolation:isolate}
 #halftoneCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:-2;opacity:.82;filter:blur(.45px) contrast(1.06) saturate(1.18);transform:scale(1.015)}
 .wave-veil{position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,rgba(9,12,15,.18),rgba(9,12,15,.56))}
 .mast{background:rgba(12,15,18,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.mast .status{margin-left:auto}.wave-toggle{font-size:.8rem;padding:7px 10px;min-height:40px;white-space:nowrap}
+.mast .status{margin-left:auto}
 .hero,.card,.stat,.vowel-card{background:rgba(12,16,19,.48);border-color:var(--line);box-shadow:var(--shadow)}
 .hero-art{background:transparent}.orb{background:rgba(10,13,17,.12)}.hero p{color:#eeeae1}
 .tabs{background:rgba(10,13,16,.65);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:12px;padding:6px 4px 10px}
@@ -55,10 +55,10 @@ button:hover{background:rgba(226,188,117,.18)}
 .choices button.correct{background:rgba(36,104,63,.55);color:#e2ffdf}.choices button.wrong{background:rgba(138,55,50,.55);color:#ffd0bd}
 .bar{background:rgba(233,206,158,.17)}.muted,.mini,.note,.sub,.status,.stat span{color:#ddd8ca}
 footer{background:rgba(12,15,18,.25)}
-@media(max-width:760px){.mast .wrap{flex-wrap:wrap;gap:8px}.mast .status{display:none}.wave-toggle{margin-left:auto}.tabs{backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(max-width:760px){.mast .wrap{flex-wrap:wrap;gap:8px}.tabs{backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){#halftoneCanvas{transform:none}}
 </style></head><body><canvas id="halftoneCanvas" aria-hidden="true"></canvas><div class="wave-veil" aria-hidden="true"></div>
-<header class="mast"><div class="wrap"><div class="brand"><span class="logo he" lang="he">א</span><div>Aleph with Ezelle<small>Hebrew, one letter at a time</small></div></div><div class="status">A little academy<br>made for Ezelle</div><button type="button" id="waveToggle" class="wave-toggle" aria-pressed="false">Pause waves</button></div></header>
+<header class="mast"><div class="wrap"><div class="brand"><span class="logo he" lang="he">א</span><div>Aleph with Ezelle<small>Hebrew, one letter at a time</small></div></div><div class="status">A little academy<br>made for Ezelle</div></div></header>
 <main class="wrap"><section class="hero"><div class="hero-copy"><div class="eyebrow">A journey into language &amp; meaning</div><h1>Every letter<br>holds a story.</h1><p>Learn to recognize, pronounce and read Hebrew, from the first letter to your first words. Explore the numbers and traditions hidden in plain sight.</p><button id="begin" type="button">Begin with Aleph</button></div><div class="hero-art" aria-hidden="true"><div class="orb he" lang="he">א<span>ECHAD · ONE</span></div></div></section>
 <section class="overview" aria-label="Your progress"><div class="stat"><b id="learnCount">0 / 22</b><span>Letters learned</span><div class="bar"><i id="letterProgress"></i></div></div><div class="stat"><b id="vowelCount">0 / 14</b><span>Vowels explored</span><div class="bar"><i id="vowelProgress"></i></div></div><div class="stat"><b id="rightCount">0</b><span>Correct answers</span><div class="mini">Saved on this device</div></div></section>
 <nav class="tabs" role="tablist" aria-label="Learning sections"><button id="tab-letters" role="tab" aria-controls="letters" aria-selected="true" data-tab="letters">Letters</button><button id="tab-finals" role="tab" aria-controls="finals" aria-selected="false" data-tab="finals">Final forms</button><button id="tab-vowels" role="tab" aria-controls="vowels" aria-selected="false" data-tab="vowels">Vowels</button><button id="tab-words" role="tab" aria-controls="words" aria-selected="false" data-tab="words">First words</button><button id="tab-practice" role="tab" aria-controls="practice" aria-selected="false" data-tab="practice">Practice</button><button id="tab-gematria" role="tab" aria-controls="gematria" aria-selected="false" data-tab="gematria">Gematria</button><button id="tab-wisdom" role="tab" aria-controls="wisdom" aria-selected="false" data-tab="wisdom">Tradition</button></nav>
@@ -420,11 +420,6 @@ class SimplexNoise {
         let frame = 0, lastPaint = -Infinity;
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let paused = motion.matches;
-        const toggle = document.getElementById('waveToggle');
-        function syncToggle() {
-            toggle.setAttribute('aria-pressed', String(paused));
-            toggle.textContent = paused ? 'Play waves' : 'Pause waves';
-        }
         function schedule() {
             if (!frame && !document.hidden && !paused) frame = requestAnimationFrame(render);
         }
@@ -432,12 +427,8 @@ class SimplexNoise {
             if (frame) cancelAnimationFrame(frame);
             frame = 0;
         }
-        toggle.addEventListener('click', () => {
-            paused = !paused; syncToggle();
-            if (paused) stop(); else { lastTimestamp = 0; schedule(); }
-        });
         motion.addEventListener('change', () => {
-            paused = motion.matches; syncToggle();
+            paused = motion.matches;
             if (paused) stop(); else { lastTimestamp = 0; schedule(); }
         });
         document.addEventListener('visibilitychange', () => {
@@ -560,7 +551,6 @@ class SimplexNoise {
 
             schedule();
         }
-        syncToggle();
         resize();
         render(performance.now(), true);
         window.addEventListener('resize', () => {
